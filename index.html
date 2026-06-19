@@ -3,97 +3,51 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KANI-LAB | Markaziy Laboratoriya</title>
-    <!-- Telegram WebApp kutubxonasi -->
+    <title>KANI-LAB Natijalarni tekshirish</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap');
-        body { font-family: 'Montserrat', sans-serif; }
-        .btn-active:active { transform: scale(0.96); transition: 0.1s; }
+        body { font-family: sans-serif; padding: 20px; text-align: center; background-color: #f4f7f6; }
+        select, input, button { width: 100%; padding: 12px; margin: 10px 0; border-radius: 8px; border: 1px solid #ccc; font-size: 16px; }
+        button { background-color: #2ea6ff; color: white; border: none; font-weight: bold; cursor: pointer; }
+        button:hover { background-color: #1a8ad9; }
     </style>
 </head>
-<body class="bg-gray-50">
+<body>
 
-    <!-- Header -->
-    <header class="bg-white p-6 shadow-md flex justify-between items-center sticky top-0 z-50">
-        <h1 class="text-2xl font-extrabold text-blue-900 tracking-tighter">KANI<span class="text-blue-500">-LAB</span></h1>
-        <nav class="hidden md:flex gap-6 text-sm font-semibold text-gray-600">
-            <a href="#xizmatlar" class="hover:text-blue-600 transition">Xizmatlar</a>
-            <a href="#aloqa" class="hover:text-blue-600 transition">Aloqa</a>
-        </nav>
-    </header>
+    <h2>Markaziy Laboratoriya</h2>
+    <p>Natijani ko'rish uchun ma'lumotlarni tanlang:</p>
 
-    <!-- Hero Section -->
-    <section class="bg-blue-950 py-24 text-center text-white">
-        <h2 class="text-5xl font-extrabold mb-4">Markaziy Laboratoriya</h2>
-        <p class="text-gray-300">Termiz shahrida eng yuqori aniqlikdagi tahlillar markazi.</p>
-    </section>
+    <select id="branch">
+        <option value="BOLALAR SHIFOXONASI">BOLALAR SHIFOXONASI</option>
+        <option value="MARKAZIY LABORATORIYA">MARKAZIY LABORATORIYA</option>
+    </select>
 
-    <!-- Search Tool (Interaktiv) -->
-    <div class="max-w-4xl mx-auto -mt-16 bg-white p-8 rounded-2xl shadow-2xl border border-gray-100">
-        <div class="flex flex-col md:flex-row gap-4">
-            <select id="branch" class="flex-1 border-2 border-gray-200 p-4 rounded-xl font-bold focus:border-blue-500 outline-none">
-                <option value="BOLALAR SHIFOXONASI">BOLALAR SHIFOXONASI</option>
-                <option value="JAYRONXONA">JAYRONXONA</option>
-            </select>
-            <input type="text" id="barcode" placeholder="10 xonali barkod" class="flex-1 border-2 border-gray-200 p-4 rounded-xl outline-none focus:border-blue-500">
-            <button id="searchBtn" onclick="handleSearch()" class="btn-active bg-blue-600 text-white px-8 py-4 rounded-xl font-bold hover:bg-blue-700 transition-all duration-300">
-                Tekshirish
-            </button>
-        </div>
-        <p id="error-msg" class="text-red-500 mt-4 text-center hidden font-semibold">Iltimos, barkod raqamini to'g'ri kiriting!</p>
-    </div>
+    <input type="text" id="barcode" placeholder="Barkodni kiriting (masalan: 10011167143)">
 
-    <!-- Services -->
-    <section id="xizmatlar" class="py-20 px-8 max-w-6xl mx-auto">
-        <h3 class="text-3xl font-bold text-center mb-12">Bizning Xizmatlar</h3>
-        <div class="grid md:grid-cols-3 gap-8">
-            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-xl transition-all hover:-translate-y-2">
-                <h4 class="font-bold text-lg mb-2">Qon tahlillari</h4>
-                <p class="text-gray-500 text-sm">Zamonaviy uskunalar yordamida to'liq gematologik tahlil.</p>
-            </div>
-            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-xl transition-all hover:-translate-y-2">
-                <h4 class="font-bold text-lg mb-2">Genetik diagnostika</h4>
-                <p class="text-gray-500 text-sm">Irsiy kasalliklarni aniqlash uchun aniq laboratoriya tadqiqotlari.</p>
-            </div>
-            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-xl transition-all hover:-translate-y-2">
-                <h4 class="font-bold text-lg mb-2">Biokimyoviy tahlil</h4>
-                <p class="text-gray-500 text-sm">Organizmning funksional holatini baholash uchun zarur tahlillar.</p>
-            </div>
-        </div>
-    </section>
+    <button onclick="yuborish()">Natijani tekshirish</button>
 
-    <!-- JavaScript -->
     <script>
-        const tg = window.Telegram.WebApp;
-        tg.expand();
+        // Telegram WebApp obyektini chaqirish
+        let tg = window.Telegram.WebApp;
+        tg.expand(); // Oynani maksimal kengaytirish
 
-        function handleSearch() {
-            const btn = document.getElementById('searchBtn');
-            const barcode = document.getElementById('barcode').value;
-            const branch = document.getElementById('branch').value;
-            const error = document.getElementById('error-msg');
+        function yuborish() {
+            let branch = document.getElementById('branch').value;
+            let barcode = document.getElementById('barcode').value;
 
-            // Tekshiruv
-            if (barcode.length < 5) {
-                error.classList.remove('hidden');
+            if (!barcode) {
+                alert("Iltimos, barkod raqamini kiriting!");
                 return;
             }
-            
-            error.classList.add('hidden');
-            // Tugmani animatsiya qilish
-            btn.innerText = "Tekshirilmoqda...";
-            btn.classList.replace('bg-blue-600', 'bg-yellow-500');
 
-            setTimeout(() => {
-                btn.innerText = "Yuborildi!";
-                btn.classList.replace('bg-yellow-500', 'bg-green-600');
-                
-                // Telegram botiga ma'lumot jo'natish
-                tg.sendData(JSON.stringify({ branch: branch, barcode: barcode }));
-            }, 1000);
+            // Ma'lumotni JSON formatda tayyorlash
+            let data = {
+                branch: branch,
+                barcode: barcode
+            };
+
+            // Botga ma'lumotni yuborish
+            tg.sendData(JSON.stringify(data));
         }
     </script>
 </body>
